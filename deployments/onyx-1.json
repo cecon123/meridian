@@ -1,0 +1,28 @@
+{
+  "network": "onyx-1",
+  "rpcUrl": "https://rpc.onyx.testnets.gno.land:443",
+  "gnowebUrl": "https://onyx.testnets.gno.land",
+  "faucetUrl": "https://faucet.gno.land",
+  "deployerAddress": "g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n",
+  "toolchainRef": "v1.8.0-rc.1",
+  "packages": {
+    "cpmm": {
+      "path": "gno.land/p/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/cpmm",
+      "height": 1553538,
+      "txHash": "Yk8/KEkOG3ctuOihGQHqh6+JoPLhgvJsvQCGbeLEFdQ=",
+      "gnoweb": "https://onyx.testnets.gno.land/p/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/cpmm"
+    },
+    "chartsvg": {
+      "path": "gno.land/p/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/chartsvg",
+      "height": 1553565,
+      "txHash": "3vtMTcW9XN0Ahqoqmkpfbu62tfLp5vqWTUQzeyfjE3A=",
+      "gnoweb": "https://onyx.testnets.gno.land/p/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/chartsvg"
+    },
+    "meridian": {
+      "path": "gno.land/r/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/meridian",
+      "height": 1553575,
+      "txHash": "jaTmSHdBe3jttrSlOSrYrqZyyrET6zMLR0vJlljk3+Y=",
+      "gnoweb": "https://onyx.testnets.gno.land/r/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/meridian"
+    }
+  }
+}
