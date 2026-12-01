@@ -9,6 +9,7 @@ Built for the **Gnome Tavern Hackathon 2026**.
 | Surface | Live URL / Path |
 |---|---|
 | **Web Application** | https://cecon123.github.io/meridian/ |
+| **Demo Video (HD + Voiceover)** | https://github.com/cecon123/meridian/releases/download/v1.0.0/meridian-demo.mp4 |
 | **Main Realm (`gnoweb`)** | https://onyx.testnets.gno.land/r/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/meridian |
 | **Pure Package: `cpmm`** | https://onyx.testnets.gno.land/p/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/cpmm |
 | **Pure Package: `chartsvg`** | https://onyx.testnets.gno.land/p/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/chartsvg |
