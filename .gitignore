@@ -1,0 +1,11 @@
+# Dependencies & build outputs
+node_modules/
+web/dist/
+web/.vite/
+*.log
+.DS_Store
+
+# Local secrets / keystores (never commit)
+*.key
+.env
+.env.local
