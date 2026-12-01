@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #FAF8F5;
+  --color-surface: #FFFFFF;
+  --color-inset: #F2EFE9;
+  --color-hairline: #E4E0D8;
+  --color-hairline-strong: #CEC8BC;
+  --color-ink: #121417;
+  --color-ink-secondary: #555B66;
+  --color-ink-muted: #7C828D;
+
+  --color-yes: #0E7A56;
+  --color-yes-hover: #0B6547;
+  --color-yes-tint: #EBF5F0;
+  --color-yes-border: #C3E3D5;
+
+  --color-no: #C83E2B;
+  --color-no-hover: #AB3322;
+  --color-no-tint: #FCEEEB;
+  --color-no-border: #F2CBC4;
+
+  --color-ochre: #B4690E;
+  --color-ochre-tint: #FDF4E4;
+  --color-ochre-border: #EED4A6;
+
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--color-paper);
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+.tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.editorial-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-hairline);
+  border-radius: 6px;
+  transition: transform 160ms ease-out, border-color 160ms ease-out, box-shadow 160ms ease-out;
+}
+
+.editorial-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-hairline-strong);
+  box-shadow: 0 6px 18px rgba(18, 20, 23, 0.05);
+}
+
+.btn-press {
+  transition: transform 120ms ease-out, background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out;
+}
+
+.btn-press:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editorial-card,
+  .editorial-card-interactive:hover,
+  .btn-press,
+  .btn-press:active {
+    transition: none;
+    transform: none;
+  }
+}
