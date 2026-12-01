@@ -24,6 +24,14 @@ Built for the **Gnome Tavern Hackathon 2026**.
 
 Five live markets (`#1`–`#5`) and 16 on-chain trades (`1553595`–`1553615`) are seeded on `onyx-1` with real `ugnot` collateral and live probability curves.
 
+### Product Preview (Live on `onyx-1`)
+
+![Meridian Markets Floor](docs/screenshots/markets-floor.png)
+
+![Meridian Market Detail and Trade Desk](docs/screenshots/market-detail.png)
+
+![Meridian Portfolio Inspector](docs/screenshots/portfolio.png)
+
 ---
 
 ## Architecture
