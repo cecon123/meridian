@@ -241,10 +241,7 @@ export async function fetchBalanceUgnot(addr: string): Promise<number> {
 }
 
 export async function fetchRenderMarkdown(subPath = ''): Promise<string> {
-  const target = subPath
-    ? `${ONYX_CONFIG.packages.meridian}:${subPath}`
-    : ONYX_CONFIG.packages.meridian
-  return abciQuery('vm/qrender', target)
+  return abciQuery('vm/qrender', `${ONYX_CONFIG.packages.meridian}:${subPath}`)
 }
 
 export async function fetchProtocolStats(): Promise<ProtocolStats> {

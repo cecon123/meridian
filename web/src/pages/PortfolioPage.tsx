@@ -104,7 +104,7 @@ export function PortfolioPage({
             e.preventDefault()
             if (inputAddr.trim()) setInspectAddr(inputAddr.trim())
           }}
-          className="flex flex-wrap items-center gap-2"
+          className="flex flex-wrap lg:flex-nowrap items-center gap-2 shrink-0"
         >
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted" />
@@ -114,12 +114,12 @@ export function PortfolioPage({
               onChange={(e) => setInputAddr(e.target.value)}
               placeholder="g1… onyx-1 address"
               aria-label="Inspect Gno address"
-              className="tabular w-64 sm:w-80 rounded border border-hairline bg-surface py-2 pl-8 pr-3 text-xs text-ink min-h-[40px]"
+              className="tabular w-full sm:w-[348px] rounded border border-hairline bg-surface py-2 pl-8 pr-3 text-xs text-ink min-h-[40px]"
             />
           </div>
           <button
             type="submit"
-            className="btn-press rounded bg-ink px-4 py-2 text-xs font-semibold text-paper min-h-[40px]"
+            className="btn-press rounded bg-ink px-4 py-2 text-xs font-semibold text-paper min-h-[40px] shrink-0"
           >
             Inspect
           </button>
@@ -127,7 +127,7 @@ export function PortfolioPage({
             <button
               type="button"
               onClick={onConnectWallet}
-              className="btn-press inline-flex items-center gap-1.5 rounded border border-hairline-strong bg-surface px-3.5 py-2 text-xs font-semibold text-ink hover:bg-inset min-h-[40px]"
+              className="btn-press inline-flex items-center gap-1.5 rounded border border-hairline-strong bg-surface px-3.5 py-2 text-xs font-semibold text-ink hover:bg-inset min-h-[40px] shrink-0"
             >
               <Wallet className="h-3.5 w-3.5" /> Connect Adena
             </button>

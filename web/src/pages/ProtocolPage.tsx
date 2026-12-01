@@ -5,10 +5,12 @@ import { gnowebPackageUrl, ONYX_CONFIG } from '../config/network'
 
 const IMPORT_SNIPPET = `package myrealm
 
-import "${ONYX_CONFIG.packages.cpmm}"
+import (
+    "${ONYX_CONFIG.packages.cpmm}"
+)
 
-// Initialize a 70% YES binary pool backed by 10 GNOT (zero trapped dust)
-pool, creatorYesSurplus, creatorNoSurplus, err := cpmm.NewPool(10_000_000, 7000, 100)
+// Seed a 70% YES binary pool backed by 10 GNOT (zero trapped dust)
+pool, creatorYes, creatorNo, err := cpmm.NewPool(10_000_000, 7000, 100)
 sharesOut, fee, err := pool.ApplyBuy(true, 1_000_000)
 probBps := pool.ProbYesBps() // exact integer basis points (0..10000)`
 
@@ -81,7 +83,12 @@ export function ProtocolPage() {
             </div>
 
             <div className="pt-3 border-t border-hairline space-y-2 text-[11px]">
-              <div className="tabular break-all text-ink-muted">{pkg.path}</div>
+              <div
+                className="tabular truncate text-ink-muted"
+                title={pkg.path}
+              >
+                {pkg.path}
+              </div>
               <div className="tabular text-ink-secondary">
                 Block #{pkg.height.toLocaleString('en-US')} · Tx {pkg.txHash.slice(0, 14)}…
               </div>
