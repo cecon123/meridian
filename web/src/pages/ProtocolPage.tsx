@@ -115,7 +115,7 @@ export function ProtocolPage() {
           <span className="tabular">GetStats().TotalCollateralUgnot</span> directly over ABCI. Surplus above 100% represents accrued 1% LP fees and active resolution bonds.
         </p>
         <div className="grid gap-3 sm:grid-cols-3 text-xs">
-          <div className="rounded border border-hairline bg-paper p-3.5">
+          <div className="min-w-0 rounded border border-hairline bg-paper p-3.5">
             <div className="text-ink-muted">Actual Realm Bank Balance</div>
             <div className="tabular mt-1 text-lg font-semibold text-ink">
               {vaultBalanceUgnot !== null ? `${formatGnot(vaultBalanceUgnot, 4)} GNOT` : '—'}
@@ -150,7 +150,7 @@ export function ProtocolPage() {
       {/* Deployed packages table/cards */}
       <section className="grid gap-5 md:grid-cols-3">
         {packages.map((pkg) => (
-          <div key={pkg.name} className="editorial-card p-5 flex flex-col justify-between space-y-4">
+          <div key={pkg.name} className="min-w-0 editorial-card p-5 flex flex-col justify-between space-y-4">
             <div className="space-y-2">
               <div className="text-[11px] font-semibold uppercase tracking-wider text-yes">
                 {pkg.role}
@@ -184,7 +184,7 @@ export function ProtocolPage() {
 
       {/* Composable /p/ import guide + security guarantees */}
       <section className="grid gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-7 editorial-card p-5 space-y-3">
+        <div className="lg:col-span-7 min-w-0 editorial-card p-5 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Code2 className="h-4 w-4 text-ink" />
@@ -210,7 +210,7 @@ export function ProtocolPage() {
           </pre>
         </div>
 
-        <div className="lg:col-span-5 editorial-card p-5 space-y-3">
+        <div className="lg:col-span-5 min-w-0 editorial-card p-5 space-y-3">
           <div className="flex items-center gap-2">
             <Shield className="h-4 w-4 text-yes" />
             <h2 className="font-serif text-xl font-medium text-ink">
@@ -242,7 +242,7 @@ export function ProtocolPage() {
               Live <span className="tabular text-base">vm/qrender</span> Output from {cfg.chainId}
             </h2>
             <p className="text-xs text-ink-secondary">
-              Fetched live via ABCI query against <span className="tabular">{cfg.packages.meridian}</span> (including embedded base64 SVG split bars).
+              Fetched live via ABCI query against <span className="tabular break-all">{cfg.packages.meridian}</span> (including embedded base64 SVG split bars).
             </p>
           </div>
           <a
