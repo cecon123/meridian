@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Check, Code2, Copy, ExternalLink, Shield } from 'lucide-react'
-import { fetchRenderMarkdown } from '../lib/gnoRpc'
+import { Check, CheckCircle2, Code2, Copy, ExternalLink, Shield } from 'lucide-react'
+import {
+  fetchBalanceUgnot,
+  fetchProtocolStats,
+  fetchRenderMarkdown,
+  type ProtocolStats,
+} from '../lib/gnoRpc'
+import { formatGnot } from '../lib/format'
 import { getNetworkConfig, gnowebPackageUrl } from '../config/network'
 
 const IMPORT_SNIPPET = `package myrealm
@@ -19,6 +25,8 @@ export function ProtocolPage() {
   const [renderMd, setRenderMd] = useState<string>('')
   const [loading, setLoading] = useState(true)
   const [copied, setCopied] = useState(false)
+  const [vaultBalanceUgnot, setVaultBalanceUgnot] = useState<number | null>(null)
+  const [stats, setStats] = useState<ProtocolStats | null>(null)
 
   useEffect(() => {
     setLoading(true)
@@ -26,7 +34,14 @@ export function ProtocolPage() {
       .then((md) => setRenderMd(md))
       .catch((err) => setRenderMd(`Error querying vm/qrender on ${cfg.chainId}: ${String(err)}`))
       .finally(() => setLoading(false))
-  }, [cfg.chainId])
+
+    Promise.allSettled([fetchBalanceUgnot(cfg.realmAddress), fetchProtocolStats()]).then(
+      ([balRes, statsRes]) => {
+        setVaultBalanceUgnot(balRes.status === 'fulfilled' ? balRes.value : null)
+        setStats(statsRes.status === 'fulfilled' ? statsRes.value : null)
+      },
+    )
+  }, [cfg.chainId, cfg.realmAddress])
 
   const packages = [
     {
@@ -70,6 +85,66 @@ export function ProtocolPage() {
         <p className="mt-2 max-w-2xl text-sm text-ink-secondary leading-relaxed">
           Meridian ships two reusable pure <span className="tabular">/p/</span> libraries alongside the stateful <span className="tabular">/r/meridian</span> realm on <span className="tabular">{cfg.chainId}</span>. Every piece of market data on this site comes directly from live ABCI queries—zero centralized server.
         </p>
+      </section>
+
+      {/* Live On-Chain Vault Solvency Audit */}
+      <section className="editorial-card p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="h-4 w-4 text-yes" />
+            <h2 className="font-serif text-xl font-medium text-ink">
+              Live On-Chain Vault Solvency Proof ({cfg.chainId})
+            </h2>
+          </div>
+          {vaultBalanceUgnot !== null && stats && (
+            <span
+              className={`tabular rounded border px-2.5 py-1 text-xs font-semibold ${
+                vaultBalanceUgnot >= stats.totalCollateralUgnot
+                  ? 'border-yes-border bg-yes-tint text-yes'
+                  : 'border-no-border bg-no-tint text-no'
+              }`}
+            >
+              {stats.totalCollateralUgnot > 0
+                ? `${((vaultBalanceUgnot / stats.totalCollateralUgnot) * 100).toFixed(2)}% Collateralized`
+                : '100.00% Verified (Empty Vault)'}
+            </span>
+          )}
+        </div>
+        <p className="text-xs text-ink-secondary">
+          Independently cross-checks the realm&apos;s native <span className="tabular">bank/balances</span> against{' '}
+          <span className="tabular">GetStats().TotalCollateralUgnot</span> directly over ABCI. Surplus above 100% represents accrued 1% LP fees and active resolution bonds.
+        </p>
+        <div className="grid gap-3 sm:grid-cols-3 text-xs">
+          <div className="rounded border border-hairline bg-paper p-3.5">
+            <div className="text-ink-muted">Actual Realm Bank Balance</div>
+            <div className="tabular mt-1 text-lg font-semibold text-ink">
+              {vaultBalanceUgnot !== null ? `${formatGnot(vaultBalanceUgnot, 4)} GNOT` : '—'}
+            </div>
+            <div className="tabular mt-0.5 truncate text-[11px] text-ink-muted" title={cfg.realmAddress}>
+              {cfg.realmAddress}
+            </div>
+          </div>
+          <div className="rounded border border-hairline bg-paper p-3.5">
+            <div className="text-ink-muted">Locked Market Collateral</div>
+            <div className="tabular mt-1 text-lg font-semibold text-yes">
+              {stats ? `${formatGnot(stats.totalCollateralUgnot, 4)} GNOT` : '—'}
+            </div>
+            <div className="tabular mt-0.5 text-[11px] text-ink-muted">
+              1:1 complete-set backing across {stats ? stats.marketCount : '—'} markets
+            </div>
+          </div>
+          <div className="rounded border border-hairline bg-paper p-3.5">
+            <div className="text-ink-muted">Fee + Bond Buffer</div>
+            <div className="tabular mt-1 text-lg font-semibold text-ink">
+              {vaultBalanceUgnot !== null && stats
+                ? `+${formatGnot(Math.max(0, vaultBalanceUgnot - stats.totalCollateralUgnot), 4)} GNOT`
+                : '—'}
+            </div>
+            <div className="tabular mt-0.5 text-[11px] text-ink-muted">
+              Invariant: Vault ≥ Collateral
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* Deployed packages table/cards */}

@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
-import { ArrowLeft, ExternalLink, Layers, RefreshCw } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { ArrowLeft, Check, Copy, Download, ExternalLink, Layers, RefreshCw } from 'lucide-react'
 import {
   fetchMarketDetail,
   fetchPosition,
@@ -10,8 +10,10 @@ import { StatusBadge } from '../components/BrandMark'
 import { ProbabilityChart } from '../components/ProbabilityChart'
 import { TradeTicket } from '../components/TradeTicket'
 import { ResolutionPanel } from '../components/ResolutionPanel'
-import { formatDateUtc, formatGnot, shortAddr } from '../lib/format'
+import { formatCents, formatDateUtc, formatGnot, formatPercent, shortAddr } from '../lib/format'
 import { getNetworkConfig, gnowebPackageUrl } from '../config/network'
+import { buildDepthLadder } from '../lib/cpmmDepth'
+import { downloadMarketShareCard } from '../lib/shareCard'
 
 interface MarketDetailPageProps {
   marketId: number
@@ -36,6 +38,13 @@ export function MarketDetailPage({
   const [position, setPosition] = useState<PositionView | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [depthSide, setDepthSide] = useState<'yes' | 'no'>('yes')
+  const [copiedLink, setCopiedLink] = useState(false)
+
+  const depthRows = useMemo(() => {
+    if (!market) return []
+    return buildDepthLadder(market.yesReserve, market.noReserve, market.feeBps, depthSide === 'yes')
+  }, [market, depthSide])
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -111,12 +120,34 @@ export function MarketDetailPage({
           Back to all markets
         </button>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => downloadMarketShareCard(market)}
+            className="btn-press inline-flex items-center gap-1.5 rounded border border-hairline bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-secondary hover:border-hairline-strong hover:text-ink"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Share Card
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const cfg = getNetworkConfig()
+              const shareUrl = `${window.location.origin}${window.location.pathname}?network=${cfg.chainId}#/market/${market.id}`
+              navigator.clipboard?.writeText(shareUrl)
+              setCopiedLink(true)
+              setTimeout(() => setCopiedLink(false), 1800)
+            }}
+            className="btn-press inline-flex items-center gap-1.5 rounded border border-hairline bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-secondary hover:border-hairline-strong hover:text-ink"
+          >
+            {copiedLink ? <Check className="h-3.5 w-3.5 text-yes" /> : <Copy className="h-3.5 w-3.5" />}
+            {copiedLink ? 'Copied' : 'Copy Link'}
+          </button>
           <a
             href={gnowebPackageUrl(getNetworkConfig().packages.meridian, `:market/${market.id}`)}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-secondary hover:text-ink underline underline-offset-4"
+            className="inline-flex items-center gap-1.5 px-1 text-xs font-medium text-ink-secondary hover:text-ink underline underline-offset-4"
           >
             View on gnoweb <ExternalLink className="h-3.5 w-3.5" />
           </a>
@@ -150,7 +181,7 @@ export function MarketDetailPage({
 
       {/* Main 2-column layout: 8 cols brief/chart/resolution, 4 cols sticky Trade Ticket */}
       <div className="grid gap-7 lg:grid-cols-12 items-start">
-        <div className="lg:col-span-8 space-y-6">
+        <div className="lg:col-span-8 min-w-0 space-y-6">
           <ProbabilityChart history={market.history} currentYesBps={market.yesProbBps} />
 
           {/* User's current position in this market (if any) */}
@@ -248,6 +279,80 @@ export function MarketDetailPage({
                 <div className="tabular mt-1 text-sm font-semibold text-ink">
                   {formatGnot(market.feesAccrued, 4)} GNOT
                 </div>
+              </div>
+            </div>
+
+            {/* Interactive 128-bit integer CPMM Liquidity Depth & Price Impact Ladder */}
+            <div className="pt-3 border-t border-hairline space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="text-xs font-semibold text-ink">
+                    Exact Integer CPMM Depth &amp; Price Impact
+                  </div>
+                  <div className="tabular text-[11px] text-ink-muted">
+                    Invariant k = {(BigInt(market.yesReserve) * BigInt(market.noReserve)).toString()} · 1:1 backed
+                  </div>
+                </div>
+                <div className="inline-flex rounded border border-hairline bg-paper p-0.5 text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => setDepthSide('yes')}
+                    className={`rounded px-2.5 py-1 font-semibold ${
+                      depthSide === 'yes' ? 'bg-yes text-white' : 'text-ink-secondary hover:text-ink'
+                    }`}
+                  >
+                    Buy YES Impact
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDepthSide('no')}
+                    className={`rounded px-2.5 py-1 font-semibold ${
+                      depthSide === 'no' ? 'bg-no text-white' : 'text-ink-secondary hover:text-ink'
+                    }`}
+                  >
+                    Buy NO Impact
+                  </button>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="border-b border-hairline text-[10px] uppercase tracking-wider text-ink-muted">
+                      <th className="py-1.5 pr-3">Order Size</th>
+                      <th className="py-1.5 px-3 text-right">Shares Out</th>
+                      <th className="py-1.5 px-3 text-right">Avg Price</th>
+                      <th className="py-1.5 px-3 text-right">Post-Trade YES</th>
+                      <th className="py-1.5 pl-3 text-right">Price Impact</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-hairline tabular">
+                    {depthRows.map((row) => (
+                      <tr key={row.amountUgnot}>
+                        <td className="py-1.5 pr-3 font-medium text-ink">
+                          {formatGnot(row.amountUgnot, 1)} GNOT
+                        </td>
+                        <td className="py-1.5 px-3 text-right text-ink-secondary">
+                          {formatGnot(row.sharesOut)} {depthSide.toUpperCase()}
+                        </td>
+                        <td className="py-1.5 px-3 text-right text-ink">
+                          {formatCents(row.avgPriceBps)}
+                        </td>
+                        <td className="py-1.5 px-3 text-right font-medium text-ink">
+                          {formatPercent(row.newYesProbBps, 1)}
+                        </td>
+                        <td
+                          className={`py-1.5 pl-3 text-right font-semibold ${
+                            depthSide === 'yes' ? 'text-yes' : 'text-no'
+                          }`}
+                        >
+                          {depthSide === 'yes' ? '+' : '−'}
+                          {(Math.abs(row.impactBps) / 100).toFixed(1)} pp
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </div>
           </section>

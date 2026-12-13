@@ -86,6 +86,8 @@ Markets settle without single-click admin intervention:
 ### 4. Zero-Backend Editorial Web App (`web/`)
 - Queries `https://rpc.gno.land:443` (`gnoland-1`) and `https://rpc.onyx.testnets.gno.land:443` (`onyx-1`) directly from the browser (`vm/qeval_json`, `vm/qrender`, `vm/qpkgmeta_json`, `bank/balances`, `/status`) — zero backend servers or mock data.
 - Auto-detects `gnoland-1` GPAS live status on startup and includes a one-click `Mainnet` / `onyx-1` switcher in the navbar.
+- **Live On-Chain Vault Solvency Proof (`/protocol`):** Cross-checks the realm's native `bank/balances` (`g1qcgu3q3mzprar2uhye9nh4tjpskd0h2khkvzz4`) against `GetStats().TotalCollateralUgnot` straight from ABCI.
+- **Exact Integer CPMM Depth Ladder & Shareable PNG Cards (`/market/:id`):** Computes YES/NO buy impact across `0.5–10 GNOT` using BigInt matching `/p/.../cpmm`, plus one-click `1200×630` editorial PNG forecast cards and deep links.
 - Signs real `/vm.m_call` transactions via **Adena Wallet**, with copyable `gnokey` CLI commands available directly in the Trade Ticket and Create Market screens.
 
 ---

@@ -12,6 +12,7 @@ export interface NetworkConfig {
   gpasUrl: string
   adenaInstallUrl: string
   deployerAddress: string
+  realmAddress: string
   packages: {
     cpmm: string
     chartsvg: string
@@ -25,6 +26,8 @@ export interface NetworkConfig {
 }
 
 const DEPLOYER = 'g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n'
+// Authoritative GnoVM chain.PackageAddress("gno.land/r/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/meridian")
+const REALM_ADDRESS = 'g1qcgu3q3mzprar2uhye9nh4tjpskd0h2khkvzz4'
 const PACKAGES = {
   cpmm: `gno.land/p/${DEPLOYER}/cpmm`,
   chartsvg: `gno.land/p/${DEPLOYER}/chartsvg`,
@@ -44,6 +47,7 @@ export const NETWORKS: Record<NetworkId, NetworkConfig> = {
     gpasUrl: `https://gpas.gno.land/?path=${PACKAGES.meridian}`,
     adenaInstallUrl: 'https://adena.app',
     deployerAddress: DEPLOYER,
+    realmAddress: REALM_ADDRESS,
     packages: PACKAGES,
     deployments: {
       cpmm: {
@@ -72,6 +76,7 @@ export const NETWORKS: Record<NetworkId, NetworkConfig> = {
     gpasUrl: `https://gpas.latest.testnets.gno.land/?path=${PACKAGES.meridian}`,
     adenaInstallUrl: 'https://adena.app',
     deployerAddress: DEPLOYER,
+    realmAddress: REALM_ADDRESS,
     packages: PACKAGES,
     deployments: {
       cpmm: {
