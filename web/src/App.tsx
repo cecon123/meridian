@@ -10,13 +10,21 @@ import {
   fetchBalanceUgnot,
   fetchChainStatus,
   fetchMarkets,
+  fetchPackageMeta,
   fetchProtocolStats,
   type ChainStatus,
   type MarketView,
+  type PackageMeta,
   type ProtocolStats,
 } from './lib/gnoRpc'
 import { connectAdena } from './lib/adena'
-import { gnowebPackageUrl, ONYX_CONFIG } from './config/network'
+import {
+  getNetworkConfig,
+  gnowebPackageUrl,
+  NETWORKS,
+  setActiveNetwork,
+  type NetworkId,
+} from './config/network'
 
 type RouteState =
   | { page: 'markets' }
@@ -47,6 +55,13 @@ function parseHash(hash: string): RouteState {
 
 export function App() {
   const [route, setRoute] = useState<RouteState>(() => parseHash(window.location.hash))
+  const [networkId, setNetworkId] = useState<NetworkId>(() => {
+    const param = new URLSearchParams(window.location.search).get('network')
+    const initial: NetworkId = param === 'onyx-1' ? 'onyx-1' : 'gnoland-1'
+    setActiveNetwork(initial)
+    return initial
+  })
+  const [mainnetMeta, setMainnetMeta] = useState<PackageMeta | null>(null)
   const [chainStatus, setChainStatus] = useState<ChainStatus | null>(null)
   const [stats, setStats] = useState<ProtocolStats | null>(null)
   const [markets, setMarkets] = useState<MarketView[]>([])
@@ -57,6 +72,31 @@ export function App() {
   const [walletBalanceUgnot, setWalletBalanceUgnot] = useState<number | null>(null)
   const [walletConnecting, setWalletConnecting] = useState(false)
   const [walletToast, setWalletToast] = useState<string | null>(null)
+
+  const cfg = getNetworkConfig(networkId)
+
+  const handleSwitchNetwork = useCallback((next: NetworkId) => {
+    setActiveNetwork(next)
+    setNetworkId(next)
+  }, [])
+
+  // Auto-detect mainnet GPAS readiness on initial load:
+  // If gnoland-1 realm is still inert (in GPAS queue) and the user did not pin ?network=gnoland-1,
+  // switch seamlessly to live onyx-1 markets while displaying mainnet deployment status.
+  useEffect(() => {
+    const explicit = new URLSearchParams(window.location.search).get('network')
+    fetchPackageMeta('gnoland-1')
+      .then((meta) => {
+        setMainnetMeta(meta)
+        if (!explicit && meta.status !== 'live') {
+          setActiveNetwork('onyx-1')
+          setNetworkId('onyx-1')
+        }
+      })
+      .catch(() => {
+        // Ignore transient probe failure
+      })
+  }, [])
 
   useEffect(() => {
     const onHashChange = () => {
@@ -77,6 +117,7 @@ export function App() {
   }, [])
 
   const refreshChainData = useCallback(async () => {
+    setActiveNetwork(networkId)
     setLoading(true)
     setError(null)
     try {
@@ -89,11 +130,13 @@ export function App() {
       setStats(statsRes)
       setMarkets(marketsRes)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to reach onyx-1 RPC')
+      setStats(null)
+      setMarkets([])
+      setError(err instanceof Error ? err.message : `Unable to reach ${networkId} RPC`)
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [networkId])
 
   useEffect(() => {
     refreshChainData()
@@ -114,7 +157,7 @@ export function App() {
     } else {
       setWalletBalanceUgnot(null)
     }
-  }, [walletAddress, refreshWalletBalance])
+  }, [walletAddress, networkId, refreshWalletBalance])
 
   async function handleConnectWallet() {
     setWalletConnecting(true)
@@ -154,6 +197,8 @@ export function App() {
       <Navbar
         activeTab={activeTab}
         onNavigate={navigate}
+        networkId={networkId}
+        onSwitchNetwork={handleSwitchNetwork}
         chainStatus={chainStatus}
         walletAddress={walletAddress}
         walletBalanceUgnot={walletBalanceUgnot}
@@ -162,13 +207,33 @@ export function App() {
         onDisconnectWallet={() => setWalletAddress(null)}
       />
 
+      {mainnetMeta && mainnetMeta.status === 'inert' && (
+        <div className="border-b border-hairline bg-inset/70">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-secondary">
+            <span>
+              <strong className="text-ink">Mainnet (gnoland-1) deployed</strong> at blocks{' '}
+              <span className="tabular">#2,254,716–2,254,815</span> (awaiting GPAS activation)
+              {networkId === 'onyx-1' ? ' · Showing live onyx-1 markets until activation.' : '.'}
+            </span>
+            <a
+              href={NETWORKS['gnoland-1'].gpasUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="font-semibold text-ink underline underline-offset-4 inline-flex items-center gap-1"
+            >
+              Track GPAS status <ExternalLink className="h-3 w-3" />
+            </a>
+          </div>
+        </div>
+      )}
+
       {walletToast && (
         <div className="border-b border-ochre-border bg-ochre-tint">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-ochre">
             <span>{walletToast}</span>
             <div className="flex items-center gap-3">
               <a
-                href={ONYX_CONFIG.adenaInstallUrl}
+                href={cfg.adenaInstallUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="font-semibold underline inline-flex items-center gap-1"
@@ -187,7 +252,7 @@ export function App() {
         </div>
       )}
 
-      <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6 lg:px-8 py-8">
+      <main id="main-content" key={networkId} className="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6 lg:px-8 py-8">
         {route.page === 'markets' && (
           <MarketsPage
             markets={markets}
@@ -247,12 +312,12 @@ export function App() {
             <div className="font-serif text-base font-semibold text-ink">Meridian</div>
             <div>
               Deterministic binary prediction markets on Gno.land{' '}
-              <span className="tabular font-medium text-ink">onyx-1</span> · Gnome Tavern Hackathon 2026
+              <span className="tabular font-medium text-ink">{cfg.chainId}</span> · Gnome Tavern Hackathon 2026
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <a
-              href={gnowebPackageUrl(ONYX_CONFIG.packages.meridian)}
+              href={gnowebPackageUrl(cfg.packages.meridian)}
               target="_blank"
               rel="noreferrer"
               className="hover:text-ink underline underline-offset-4"
@@ -260,7 +325,7 @@ export function App() {
               Realm on gnoweb
             </a>
             <a
-              href={gnowebPackageUrl(ONYX_CONFIG.packages.cpmm)}
+              href={gnowebPackageUrl(cfg.packages.cpmm)}
               target="_blank"
               rel="noreferrer"
               className="hover:text-ink underline underline-offset-4"
@@ -268,21 +333,32 @@ export function App() {
               /p/cpmm
             </a>
             <a
-              href={gnowebPackageUrl(ONYX_CONFIG.packages.chartsvg)}
+              href={gnowebPackageUrl(cfg.packages.chartsvg)}
               target="_blank"
               rel="noreferrer"
               className="hover:text-ink underline underline-offset-4"
             >
               /p/chartsvg
             </a>
-            <a
-              href={ONYX_CONFIG.faucetUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-ink underline underline-offset-4"
-            >
-              onyx-1 Faucet
-            </a>
+            {cfg.faucetUrl ? (
+              <a
+                href={cfg.faucetUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-ink underline underline-offset-4"
+              >
+                {cfg.chainId} Faucet
+              </a>
+            ) : (
+              <a
+                href={cfg.gpasUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-ink underline underline-offset-4"
+              >
+                Mainnet GPAS
+              </a>
+            )}
           </div>
         </div>
       </footer>

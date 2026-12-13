@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { AlertTriangle, CheckCircle2, Gavel, ShieldCheck } from 'lucide-react'
 import type { MarketDetailView, PositionView } from '../lib/gnoRpc'
 import { executeRealmCall } from '../lib/adena'
+import { getNetworkConfig } from '../config/network'
 import { formatCountdown, formatGnot, formatTimestampUtc, shortAddr } from '../lib/format'
 
 interface ResolutionPanelProps {
@@ -72,7 +73,7 @@ export function ResolutionPanel({
     func: string,
     args: string[],
     sendUgnot?: number,
-    successMsg = 'Confirmed on onyx-1',
+    successMsg = `Confirmed on ${getNetworkConfig().chainId}`,
   ) {
     if (!walletAddress) {
       onConnectWallet()
@@ -182,7 +183,7 @@ export function ResolutionPanel({
                 'ProposeResolution',
                 [String(market.id), proposeOutcome === 'yes' ? 'true' : 'false', evidenceUrl.trim()],
                 market.resolutionBond,
-                'Resolution proposal submitted on onyx-1.',
+                `Resolution proposal submitted on ${getNetworkConfig().chainId}.`,
               )
             }
             className="btn-press rounded bg-ink px-4 py-2.5 text-xs font-semibold text-paper hover:bg-ink/90 disabled:opacity-50 min-h-[42px]"

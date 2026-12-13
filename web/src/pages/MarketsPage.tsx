@@ -3,7 +3,7 @@ import { ArrowRight, ExternalLink, RefreshCw, Search } from 'lucide-react'
 import type { MarketView, ProtocolStats } from '../lib/gnoRpc'
 import { MarketCard } from '../components/MarketCard'
 import { formatGnot } from '../lib/format'
-import { gnowebPackageUrl, ONYX_CONFIG } from '../config/network'
+import { getNetworkConfig, gnowebPackageUrl } from '../config/network'
 
 interface MarketsPageProps {
   markets: MarketView[]
@@ -30,6 +30,7 @@ export function MarketsPage({
   const [category, setCategory] = useState<string>('All')
   const [query, setQuery] = useState('')
   const [sortBy, setSortBy] = useState<SortKey>('volume')
+  const cfg = getNetworkConfig()
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -53,7 +54,7 @@ export function MarketsPage({
           <div className="lg:col-span-7 space-y-4">
             <div className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.1em] text-ink-muted">
               <span className="h-1.5 w-1.5 rounded-full bg-yes" />
-              Live on Gno.land onyx-1 Testnet
+              Live on {cfg.label}
             </div>
 
             <h1 className="font-serif text-4xl sm:text-[46px] leading-[1.1] font-medium tracking-[-0.02em] text-ink">
@@ -84,7 +85,7 @@ export function MarketsPage({
                 Create a market
               </button>
               <a
-                href={gnowebPackageUrl(ONYX_CONFIG.packages.meridian)}
+                href={gnowebPackageUrl(cfg.packages.meridian)}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 px-2 py-2 text-xs font-medium text-ink-secondary hover:text-ink underline underline-offset-4"
@@ -104,7 +105,7 @@ export function MarketsPage({
                 {stats ? stats.openMarketCount : '—'}
               </div>
               <div className="tabular mt-0.5 text-[11px] text-ink-muted">
-                {stats ? `${stats.totalTrades} trades` : 'onyx-1 RPC'}
+                {stats ? `${stats.totalTrades} trades` : `${cfg.chainId} RPC`}
               </div>
             </div>
             <div className="p-4">
@@ -194,7 +195,7 @@ export function MarketsPage({
 
         {error && (
           <div className="rounded border border-no-border bg-no-tint p-4 text-sm text-no flex items-center justify-between gap-4">
-            <span>Unable to query onyx-1 RPC: {error}</span>
+            <span>Unable to query {cfg.chainId} RPC: {error}</span>
             <button
               type="button"
               onClick={onRefresh}
@@ -215,7 +216,7 @@ export function MarketsPage({
           <div className="editorial-card p-10 text-center space-y-3">
             <p className="font-serif text-xl text-ink">No matching markets found</p>
             <p className="text-sm text-ink-secondary">
-              Try another category filter or launch a new market directly on onyx-1.
+              Try another category filter or launch a new market directly on {cfg.chainId}.
             </p>
             <button
               type="button"

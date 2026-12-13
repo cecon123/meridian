@@ -11,7 +11,7 @@ import { ProbabilityChart } from '../components/ProbabilityChart'
 import { TradeTicket } from '../components/TradeTicket'
 import { ResolutionPanel } from '../components/ResolutionPanel'
 import { formatDateUtc, formatGnot, shortAddr } from '../lib/format'
-import { gnowebPackageUrl, ONYX_CONFIG } from '../config/network'
+import { getNetworkConfig, gnowebPackageUrl } from '../config/network'
 
 interface MarketDetailPageProps {
   marketId: number
@@ -93,7 +93,7 @@ export function MarketDetailPage({
           <ArrowLeft className="h-3.5 w-3.5" /> Back to Markets
         </button>
         <h1 className="font-serif text-2xl text-ink">Market #{marketId} could not be loaded</h1>
-        <p className="text-sm text-no">{error || 'Market not found on onyx-1.'}</p>
+        <p className="text-sm text-no">{error || `Market not found on ${getNetworkConfig().chainId}.`}</p>
       </div>
     )
   }
@@ -113,7 +113,7 @@ export function MarketDetailPage({
 
         <div className="flex items-center gap-3">
           <a
-            href={gnowebPackageUrl(ONYX_CONFIG.packages.meridian, `:market/${market.id}`)}
+            href={gnowebPackageUrl(getNetworkConfig().packages.meridian, `:market/${market.id}`)}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-secondary hover:text-ink underline underline-offset-4"

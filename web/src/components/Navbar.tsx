@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ExternalLink, Menu, Wallet, X } from 'lucide-react'
 import { BrandMark } from './BrandMark'
-import { ONYX_CONFIG } from '../config/network'
+import { getNetworkConfig, type NetworkId } from '../config/network'
 import { formatGnot, shortAddr } from '../lib/format'
 import type { ChainStatus } from '../lib/gnoRpc'
 
@@ -10,6 +10,8 @@ export type NavTab = 'markets' | 'portfolio' | 'create' | 'protocol'
 interface NavbarProps {
   activeTab: NavTab
   onNavigate: (hash: string) => void
+  networkId: NetworkId
+  onSwitchNetwork: (id: NetworkId) => void
   chainStatus: ChainStatus | null
   walletAddress: string | null
   walletBalanceUgnot: number | null
@@ -28,6 +30,8 @@ const NAV_ITEMS: Array<{ id: NavTab; label: string; hash: string }> = [
 export function Navbar({
   activeTab,
   onNavigate,
+  networkId,
+  onSwitchNetwork,
   chainStatus,
   walletAddress,
   walletBalanceUgnot,
@@ -36,6 +40,7 @@ export function Navbar({
   onDisconnectWallet,
 }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const cfg = getNetworkConfig(networkId)
 
   return (
     <header className="sticky top-0 z-30 border-b border-hairline bg-paper/95 backdrop-blur-xs">
@@ -80,17 +85,39 @@ export function Navbar({
           </nav>
         </div>
 
-        {/* Right utility cluster: onyx-1 telemetry + wallet */}
-        <div className="flex items-center gap-3">
+        {/* Right utility cluster: network switch + live telemetry + wallet */}
+        <div className="flex items-center gap-2.5">
+          <div
+            className="hidden sm:inline-flex items-center rounded border border-hairline bg-surface p-0.5 text-[11px]"
+            role="group"
+            aria-label="Select Gno.land network"
+          >
+            {(['gnoland-1', 'onyx-1'] as const).map((id) => {
+              const active = networkId === id
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => onSwitchNetwork(id)}
+                  className={`rounded px-2 py-1 tabular font-medium transition-colors ${
+                    active ? 'bg-ink text-paper' : 'text-ink-secondary hover:text-ink'
+                  }`}
+                >
+                  {id === 'gnoland-1' ? 'Mainnet' : 'onyx-1'}
+                </button>
+              )
+            })}
+          </div>
+
           <a
-            href={`${ONYX_CONFIG.gnowebUrl}/r/${ONYX_CONFIG.deployerAddress}/meridian`}
+            href={`${cfg.gnowebUrl}/r/${cfg.deployerAddress}/meridian`}
             target="_blank"
             rel="noreferrer"
             className="hidden lg:inline-flex items-center gap-2 rounded border border-hairline bg-surface px-2.5 py-1.5 text-xs text-ink-secondary hover:border-hairline-strong hover:text-ink transition-colors"
-            title="Live Gno.land onyx-1 testnet block height"
+            title={`Live ${cfg.label} block height`}
           >
             <span className="h-1.5 w-1.5 rounded-full bg-yes" />
-            <span className="tabular font-medium text-ink">onyx-1</span>
+            <span className="tabular font-medium text-ink">{cfg.chainId}</span>
             {chainStatus && chainStatus.latestBlockHeight > 0 && (
               <span className="tabular text-ink-muted">
                 #{chainStatus.latestBlockHeight.toLocaleString('en-US')}
@@ -162,22 +189,43 @@ export function Navbar({
               </a>
             )
           })}
-          <div className="pt-2 mt-2 border-t border-hairline flex items-center justify-between text-xs text-ink-secondary">
-            <span className="inline-flex items-center gap-1.5 tabular">
-              <span className="h-1.5 w-1.5 rounded-full bg-yes" />
-              onyx-1{' '}
-              {chainStatus && chainStatus.latestBlockHeight > 0
-                ? `#${chainStatus.latestBlockHeight.toLocaleString('en-US')}`
-                : ''}
-            </span>
-            <a
-              href={ONYX_CONFIG.faucetUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="underline hover:text-ink"
-            >
-              Testnet Faucet
-            </a>
+          <div className="pt-2 mt-2 border-t border-hairline flex items-center justify-between gap-2 text-xs text-ink-secondary">
+            <div className="inline-flex items-center gap-1">
+              {(['gnoland-1', 'onyx-1'] as const).map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => {
+                    onSwitchNetwork(id)
+                    setMenuOpen(false)
+                  }}
+                  className={`rounded px-2 py-1 tabular font-medium ${
+                    networkId === id ? 'bg-ink text-paper' : 'border border-hairline bg-paper text-ink-secondary'
+                  }`}
+                >
+                  {id}
+                </button>
+              ))}
+            </div>
+            {cfg.faucetUrl ? (
+              <a
+                href={cfg.faucetUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="underline hover:text-ink"
+              >
+                Testnet Faucet
+              </a>
+            ) : (
+              <a
+                href={cfg.gpasUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="underline hover:text-ink"
+              >
+                GPAS Status
+              </a>
+            )}
           </div>
         </div>
       )}

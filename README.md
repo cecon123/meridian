@@ -1,19 +1,34 @@
 # Meridian
 
-Deterministic complete-set binary prediction markets with optimistic bond resolution, deployed live on **Gno.land (`onyx-1`)**.
+Deterministic complete-set binary prediction markets with optimistic bond resolution, deployed on **Gno.land Mainnet (`gnoland-1`)** and **Testnet (`onyx-1`)**.
 
 Built for the **Gnome Tavern Hackathon 2026**.
 
-## Live Deployments (`onyx-1`)
+## Mainnet Deployment (`gnoland-1`)
+
+- **Mainnet deployment link:** https://gno.land/r/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/meridian
+- **Mainnet realm or package path:** `gno.land/r/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/meridian`
+
+| Package | Block Height | Transaction Hash | Gnoweb URL |
+|---|---:|---|---|
+| `gno.land/p/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/cpmm` | `2254716` | `Y9tnCRFRirmLIpUQfO0eUxGWs3U06+4HjcbC1gvKhhk=` | https://gno.land/p/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/cpmm |
+| `gno.land/p/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/chartsvg` | `2254781` | `W7bAkvKMA6HieItvRY7n9oalydhfQ6cX0sRekK/bd8U=` | https://gno.land/p/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/chartsvg |
+| `gno.land/r/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/meridian` | `2254815` | `x6RVcyNQqz8Xe3ecphvhbV197ENZ0lZW/rq++k9aokQ=` | https://gno.land/r/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/meridian |
+
+- **Mainnet RPC:** `https://rpc.gno.land:443` (`chain-id`: `gnoland-1`)
+- **GPAS Package Status:** https://gpas.gno.land/?path=gno.land/r/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/meridian
+- **Manifest:** [`deployments/gnoland-1.json`](deployments/gnoland-1.json)
+
+## Live Web App & Testnet Deployment (`onyx-1`)
 
 | Surface | Live URL / Path |
 |---|---|
-| **Web Application** | https://cecon123.github.io/meridian/ |
+| **Web Application (Mainnet + Testnet Switcher)** | https://cecon123.github.io/meridian/ |
 | **Demo Video (HD + Voiceover)** | https://github.com/cecon123/meridian/releases/download/v1.0.0/meridian-demo.mp4 |
-| **Main Realm (`gnoweb`)** | https://onyx.testnets.gno.land/r/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/meridian |
-| **Pure Package: `cpmm`** | https://onyx.testnets.gno.land/p/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/cpmm |
-| **Pure Package: `chartsvg`** | https://onyx.testnets.gno.land/p/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/chartsvg |
-| **Network RPC** | `https://rpc.onyx.testnets.gno.land:443` (`chain-id`: `onyx-1`) |
+| **Testnet Main Realm (`gnoweb`)** | https://onyx.testnets.gno.land/r/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/meridian |
+| **Testnet Pure Package: `cpmm`** | https://onyx.testnets.gno.land/p/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/cpmm |
+| **Testnet Pure Package: `chartsvg`** | https://onyx.testnets.gno.land/p/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/chartsvg |
+| **Testnet RPC** | `https://rpc.onyx.testnets.gno.land:443` (`chain-id`: `onyx-1`) |
 
 ### Verified Deployment Transactions (`onyx-1`, `v1.8.0-rc.1`)
 
@@ -44,8 +59,8 @@ meridian/
 │   ├── p/chartsvg/      # Pure gnoweb-safe base64 SVG sparklines & YES/NO split bars
 │   └── r/meridian/      # Stateful realm: markets, trading, optimistic disputes, qeval_json, Render()
 ├── web/                 # Zero-backend Vite + React 19 + TS + Tailwind v4 editorial dApp
-├── scripts/             # Reproducible onyx-1 deploy & market seeding scripts (gnokey)
-└── deployments/         # Verified onyx-1 deployment manifest
+├── scripts/             # Reproducible gnoland-1 mainnet & onyx-1 testnet deploy/seeding scripts
+└── deployments/         # Verified gnoland-1.json and onyx-1.json deployment manifests
 ```
 
 ### 1. Deterministic 1:1 Solvency (`/p/.../cpmm`)
@@ -69,7 +84,8 @@ Markets settle without single-click admin intervention:
 - **Sanitized `gnoweb` UI:** `Render()` uses `<gno-columns>`, `<gno-frame>`, `<gno-button />`, base64 SVG charts from `/p/.../chartsvg`, and `gno.land/p/nt/markdown/sanitize/v0` + `$` escaping against Markdown/button/math injection.
 
 ### 4. Zero-Backend Editorial Web App (`web/`)
-- Queries `https://rpc.onyx.testnets.gno.land:443` directly from the browser (`vm/qeval_json`, `vm/qrender`, `bank/balances`, `/status`) — zero backend servers or mock data.
+- Queries `https://rpc.gno.land:443` (`gnoland-1`) and `https://rpc.onyx.testnets.gno.land:443` (`onyx-1`) directly from the browser (`vm/qeval_json`, `vm/qrender`, `vm/qpkgmeta_json`, `bank/balances`, `/status`) — zero backend servers or mock data.
+- Auto-detects `gnoland-1` GPAS live status on startup and includes a one-click `Mainnet` / `onyx-1` switcher in the navbar.
 - Signs real `/vm.m_call` transactions via **Adena Wallet**, with copyable `gnokey` CLI commands available directly in the Trade Ticket and Create Market screens.
 
 ---

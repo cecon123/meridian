@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Check, Code2, Copy, ExternalLink, Shield } from 'lucide-react'
 import { fetchRenderMarkdown } from '../lib/gnoRpc'
-import { gnowebPackageUrl, ONYX_CONFIG } from '../config/network'
+import { getNetworkConfig, gnowebPackageUrl } from '../config/network'
 
 const IMPORT_SNIPPET = `package myrealm
 
 import (
-    "${ONYX_CONFIG.packages.cpmm}"
+    "${getNetworkConfig('gnoland-1').packages.cpmm}"
 )
 
 // Seed a 70% YES binary pool backed by 10 GNOT (zero trapped dust)
@@ -15,42 +15,44 @@ sharesOut, fee, err := pool.ApplyBuy(true, 1_000_000)
 probBps := pool.ProbYesBps() // exact integer basis points (0..10000)`
 
 export function ProtocolPage() {
+  const cfg = getNetworkConfig()
   const [renderMd, setRenderMd] = useState<string>('')
   const [loading, setLoading] = useState(true)
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {
+    setLoading(true)
     fetchRenderMarkdown('')
       .then((md) => setRenderMd(md))
-      .catch((err) => setRenderMd(`Error querying vm/qrender: ${String(err)}`))
+      .catch((err) => setRenderMd(`Error querying vm/qrender on ${cfg.chainId}: ${String(err)}`))
       .finally(() => setLoading(false))
-  }, [])
+  }, [cfg.chainId])
 
   const packages = [
     {
       role: 'Pure Math Package (/p/)',
       name: 'cpmm',
-      path: ONYX_CONFIG.packages.cpmm,
-      height: ONYX_CONFIG.deployments.cpmm.height,
-      txHash: ONYX_CONFIG.deployments.cpmm.txHash,
+      path: cfg.packages.cpmm,
+      height: cfg.deployments.cpmm.height,
+      txHash: cfg.deployments.cpmm.txHash,
       summary:
         'Deterministic 128-bit integer Complete-Set Constant Product Market Maker (math/bits, zero floats). Strictly preserves x·y ≥ k and exact 1:1 collateralization.',
     },
     {
       role: 'Pure Rendering Package (/p/)',
       name: 'chartsvg',
-      path: ONYX_CONFIG.packages.chartsvg,
-      height: ONYX_CONFIG.deployments.chartsvg.height,
-      txHash: ONYX_CONFIG.deployments.chartsvg.txHash,
+      path: cfg.packages.chartsvg,
+      height: cfg.deployments.chartsvg.height,
+      txHash: cfg.deployments.chartsvg.txHash,
       summary:
         'Zero-dependency inline SVG sparkline & YES/NO split-bar generator with base64 data URIs safe for gnoweb Markdown plus Unicode fallbacks.',
     },
     {
       role: 'Stateful Realm (/r/)',
       name: 'meridian',
-      path: ONYX_CONFIG.packages.meridian,
-      height: ONYX_CONFIG.deployments.meridian.height,
-      txHash: ONYX_CONFIG.deployments.meridian.txHash,
+      path: cfg.packages.meridian,
+      height: cfg.deployments.meridian.height,
+      txHash: cfg.deployments.meridian.txHash,
       summary:
         'Binary prediction market realm with EOA payment guards (cur.Previous().IsUserCall()), 64-point ring-buffer history, optimistic bond disputes, vm/qeval_json getters, and sanitized gnoweb Render().',
     },
@@ -66,7 +68,7 @@ export function ProtocolPage() {
           Protocol, Composable Packages & Gnoweb
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-ink-secondary leading-relaxed">
-          Meridian ships two reusable pure <span className="tabular">/p/</span> libraries alongside the stateful <span className="tabular">/r/meridian</span> realm on <span className="tabular">onyx-1</span>. Every piece of market data on this site comes directly from live ABCI queries—zero centralized server.
+          Meridian ships two reusable pure <span className="tabular">/p/</span> libraries alongside the stateful <span className="tabular">/r/meridian</span> realm on <span className="tabular">{cfg.chainId}</span>. Every piece of market data on this site comes directly from live ABCI queries—zero centralized server.
         </p>
       </section>
 
@@ -98,7 +100,7 @@ export function ProtocolPage() {
                 rel="noreferrer"
                 className="inline-flex items-center gap-1 font-semibold text-ink hover:underline"
               >
-                Open on onyx.testnets.gno.land <ExternalLink className="h-3 w-3" />
+                Open on {cfg.gnowebHost} <ExternalLink className="h-3 w-3" />
               </a>
             </div>
           </div>
@@ -157,19 +159,19 @@ export function ProtocolPage() {
         </div>
       </section>
 
-      {/* Live vm/qrender inspection straight from onyx-1 */}
+      {/* Live vm/qrender inspection */}
       <section className="editorial-card p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="font-serif text-xl font-medium text-ink">
-              Live <span className="tabular text-base">vm/qrender</span> Output from onyx-1
+              Live <span className="tabular text-base">vm/qrender</span> Output from {cfg.chainId}
             </h2>
             <p className="text-xs text-ink-secondary">
-              Fetched live via ABCI query against <span className="tabular">{ONYX_CONFIG.packages.meridian}</span> (including embedded base64 SVG split bars).
+              Fetched live via ABCI query against <span className="tabular">{cfg.packages.meridian}</span> (including embedded base64 SVG split bars).
             </p>
           </div>
           <a
-            href={gnowebPackageUrl(ONYX_CONFIG.packages.meridian)}
+            href={gnowebPackageUrl(cfg.packages.meridian)}
             target="_blank"
             rel="noreferrer"
             className="btn-press inline-flex items-center gap-1.5 rounded bg-ink px-3.5 py-2 text-xs font-semibold text-paper"
@@ -178,7 +180,7 @@ export function ProtocolPage() {
           </a>
         </div>
         <pre className="tabular max-h-72 overflow-auto rounded border border-hairline bg-inset p-4 text-[11px] leading-relaxed text-ink">
-          {loading ? 'Querying vm/qrender on onyx-1…' : renderMd}
+          {loading ? `Querying vm/qrender on ${cfg.chainId}…` : renderMd}
         </pre>
       </section>
     </div>

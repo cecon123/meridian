@@ -4,7 +4,7 @@ import { fetchBalanceUgnot, fetchUserPortfolio, type PortfolioEntry } from '../l
 import { executeRealmCall } from '../lib/adena'
 import { StatusBadge } from '../components/BrandMark'
 import { formatCents, formatGnot, shortAddr } from '../lib/format'
-import { ONYX_CONFIG } from '../config/network'
+import { getNetworkConfig } from '../config/network'
 
 interface PortfolioPageProps {
   walletAddress: string | null
@@ -19,8 +19,9 @@ export function PortfolioPage({
   onSelectMarket,
   onGlobalRefresh,
 }: PortfolioPageProps) {
-  const [inspectAddr, setInspectAddr] = useState(walletAddress || ONYX_CONFIG.deployerAddress)
-  const [inputAddr, setInputAddr] = useState(walletAddress || ONYX_CONFIG.deployerAddress)
+  const cfg = getNetworkConfig()
+  const [inspectAddr, setInspectAddr] = useState(walletAddress || cfg.deployerAddress)
+  const [inputAddr, setInputAddr] = useState(walletAddress || cfg.deployerAddress)
   const [entries, setEntries] = useState<PortfolioEntry[]>([])
   const [balanceUgnot, setBalanceUgnot] = useState<number | null>(null)
   const [loading, setLoading] = useState(false)
@@ -94,7 +95,7 @@ export function PortfolioPage({
             Portfolio Inspector
           </h1>
           <p className="mt-2 text-sm text-ink-secondary max-w-xl">
-            Inspect any <span className="tabular">onyx-1</span> address directly via ABCI <span className="tabular">vm/qeval_json</span>, or connect Adena to claim settled winnings and creator liquidity.
+            Inspect any <span className="tabular">{cfg.chainId}</span> address directly via ABCI <span className="tabular">vm/qeval_json</span>, or connect Adena to claim settled winnings and creator liquidity.
           </p>
         </div>
 
@@ -112,7 +113,7 @@ export function PortfolioPage({
               type="text"
               value={inputAddr}
               onChange={(e) => setInputAddr(e.target.value)}
-              placeholder="g1… onyx-1 address"
+              placeholder={`g1… ${cfg.chainId} address`}
               aria-label="Inspect Gno address"
               className="tabular w-full sm:w-[348px] rounded border border-hairline bg-surface py-2 pl-8 pr-3 text-xs text-ink min-h-[40px]"
             />
@@ -145,8 +146,8 @@ export function PortfolioPage({
             {balanceUgnot !== null ? `${formatGnot(balanceUgnot)} GNOT` : '—'}
           </div>
           <div className="mt-1 text-xs text-ink-muted">
-            {inspectAddr === ONYX_CONFIG.deployerAddress
-              ? 'Viewing live seeded deployer positions on onyx-1'
+            {inspectAddr === cfg.deployerAddress
+              ? `Viewing live deployer positions on ${cfg.chainId}`
               : 'Live bank/balances query'}
           </div>
         </div>
@@ -198,7 +199,7 @@ export function PortfolioPage({
               {loading && entries.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-10 text-center text-xs text-ink-muted">
-                    Loading positions from onyx-1…
+                    Loading positions from {cfg.chainId}…
                   </td>
                 </tr>
               ) : entries.length === 0 ? (

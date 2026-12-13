@@ -39,7 +39,7 @@ func renderHome() string {
 	var sb strings.Builder
 
 	sb.WriteString("# Meridian\n\n")
-	sb.WriteString("Deterministic complete-set binary prediction markets with optimistic bond resolution on `onyx-1`.\n\n")
+	sb.WriteString("Deterministic complete-set binary prediction markets with optimistic bond resolution on **Gno.land**.\n\n")
 
 	sb.WriteString("<gno-columns>\n")
 	sb.WriteString("<gno-frame>\n")

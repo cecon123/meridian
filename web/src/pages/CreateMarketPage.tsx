@@ -3,6 +3,7 @@ import { Check, Copy, Terminal, Wallet } from 'lucide-react'
 import { buildGnokeyCommand, executeRealmCall } from '../lib/adena'
 import { formatCents, formatGnot, gnotToUgnot } from '../lib/format'
 import { StatusBadge } from '../components/BrandMark'
+import { getNetworkConfig } from '../config/network'
 
 interface CreateMarketPageProps {
   walletAddress: string | null
@@ -122,7 +123,7 @@ export function CreateMarketPage({
           Seed a Binary Prediction Market
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-ink-secondary">
-          Deploy a live market onto <span className="tabular">onyx-1</span> by seeding at least{' '}
+          Deploy a live market onto <span className="tabular">{getNetworkConfig().chainId}</span> by seeding at least{' '}
           <span className="tabular font-medium text-ink">1 GNOT</span> of initial CPMM liquidity.
           Creators earn 1% LP fees on all volume and withdraw residual collateral after settlement.
         </p>
@@ -267,7 +268,7 @@ export function CreateMarketPage({
 
           {txHash && (
             <div className="rounded border border-yes-border bg-yes-tint p-3 text-xs text-yes">
-              <div className="font-semibold">Market created live on onyx-1!</div>
+              <div className="font-semibold">Market created live on {getNetworkConfig().chainId}!</div>
               <div className="tabular mt-1 break-all text-ink-secondary">Hash: {txHash}</div>
             </div>
           )}

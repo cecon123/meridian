@@ -9,7 +9,7 @@ import {
 } from '../lib/gnoRpc'
 import { buildGnokeyCommand, executeRealmCall, isAdenaInstalled } from '../lib/adena'
 import { formatCents, formatGnot, formatPercent, gnotToUgnot } from '../lib/format'
-import { ONYX_CONFIG } from '../config/network'
+import { getNetworkConfig } from '../config/network'
 
 interface TradeTicketProps {
   market: MarketDetailView
@@ -310,7 +310,7 @@ export function TradeTicket({
           </span>
           <span className="tabular font-semibold text-ink">
             {quoteLoading
-              ? 'Quoting onyx-1…'
+              ? `Quoting ${getNetworkConfig().chainId}…`
               : quote
                 ? mode === 'buy'
                   ? `${formatGnot(quote.outputAmount)} ${side.toUpperCase()}`
@@ -410,28 +410,30 @@ export function TradeTicket({
       {!walletAddress && !isAdenaInstalled() && (
         <div className="mt-3 flex items-center justify-between text-[11px] text-ink-muted">
           <a
-            href={ONYX_CONFIG.adenaInstallUrl}
+            href={getNetworkConfig().adenaInstallUrl}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-1 underline hover:text-ink"
           >
             Install Adena Wallet <ExternalLink className="h-3 w-3" />
           </a>
-          <a
-            href={ONYX_CONFIG.faucetUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1 underline hover:text-ink"
-          >
-            Get onyx-1 GNOT <ExternalLink className="h-3 w-3" />
-          </a>
+          {getNetworkConfig().faucetUrl && (
+            <a
+              href={getNetworkConfig().faucetUrl!}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 underline hover:text-ink"
+            >
+              Get {getNetworkConfig().chainId} GNOT <ExternalLink className="h-3 w-3" />
+            </a>
+          )}
         </div>
       )}
 
       {/* Tx result banner */}
       {txState === 'success' && (
         <div className="mt-3 rounded border border-yes-border bg-yes-tint p-3 text-xs text-yes">
-          <div className="font-semibold">Transaction confirmed on onyx-1</div>
+          <div className="font-semibold">Transaction confirmed on {getNetworkConfig().chainId}</div>
           {txHash && (
             <div className="tabular mt-1 break-all text-[11px] text-ink-secondary">
               Hash: {txHash}

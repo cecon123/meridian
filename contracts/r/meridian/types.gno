@@ -25,7 +25,7 @@ const (
 	MinChallengeWindowSec int64 = 300    // 5 minutes (enables live testnet demoing)
 	MaxChallengeWindowSec int64 = 604800 // 7 days
 
-	// Storage-deposit safety bounds (100 ugnot/byte on onyx-1)
+	// Storage-deposit safety bounds (100 ugnot/byte on Gno.land)
 	MaxQuestionLen   = 180
 	MaxCriteriaLen   = 500
 	MaxEvidenceLen   = 240

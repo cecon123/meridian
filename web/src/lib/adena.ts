@@ -1,4 +1,4 @@
-import { ONYX_CONFIG } from '../config/network'
+import { getNetworkConfig } from '../config/network'
 
 interface AdenaResponse<T = unknown> {
   code: number
@@ -62,8 +62,9 @@ export interface WalletSession {
 }
 
 export async function connectAdena(): Promise<WalletSession> {
+  const cfg = getNetworkConfig()
   if (!window.adena) {
-    throw new Error('Adena Wallet extension not detected. Install Adena to sign onyx-1 transactions.')
+    throw new Error(`Adena Wallet extension not detected. Install Adena to sign ${cfg.chainId} transactions.`)
   }
   const est = await window.adena.AddEstablish('Meridian')
   if (est.status === 'failure' && est.code !== 4001) {
@@ -75,14 +76,14 @@ export async function connectAdena(): Promise<WalletSession> {
     throw new Error(acc.message || 'Unable to read Adena account address')
   }
   const chainId = acc.data?.chainId || ''
-  if (chainId && chainId !== ONYX_CONFIG.chainId && window.adena.SwitchNetwork) {
+  if (chainId && chainId !== cfg.chainId && window.adena.SwitchNetwork) {
     try {
-      await window.adena.SwitchNetwork(ONYX_CONFIG.chainId)
+      await window.adena.SwitchNetwork(cfg.chainId)
     } catch {
       // User can switch network manually in Adena
     }
   }
-  return { address, chainId: chainId || ONYX_CONFIG.chainId }
+  return { address, chainId: chainId || cfg.chainId }
 }
 
 export interface MsgCallSpec {
@@ -96,12 +97,13 @@ export interface MsgCallSpec {
 }
 
 export function buildVmCallMessage(spec: MsgCallSpec) {
+  const cfg = getNetworkConfig()
   return {
     type: '/vm.m_call' as const,
     value: {
       caller: spec.caller,
       send: spec.sendUgnot && spec.sendUgnot > 0 ? `${Math.floor(spec.sendUgnot)}ugnot` : '',
-      pkg_path: ONYX_CONFIG.packages.meridian,
+      pkg_path: cfg.packages.meridian,
       func: spec.func,
       args: spec.args,
     },
@@ -125,7 +127,8 @@ export async function executeRealmCall(spec: MsgCallSpec): Promise<{ hash: strin
 }
 
 export function buildGnokeyCommand(func: string, args: string[], sendUgnot?: number): string {
+  const cfg = getNetworkConfig()
   const argFlags = args.map((a) => `-args "${a.replace(/"/g, '\\"')}"`).join(' ')
   const sendFlag = sendUgnot && sendUgnot > 0 ? ` -send ${Math.floor(sendUgnot)}ugnot` : ''
-  return `gnokey maketx call -pkgpath ${ONYX_CONFIG.packages.meridian} -func ${func} ${argFlags}${sendFlag} -gas-fee 25000ugnot -gas-wanted 15000000 -max-deposit 5000000ugnot -broadcast -chainid ${ONYX_CONFIG.chainId} -remote ${ONYX_CONFIG.rpcUrl} <your-key>`
+  return `gnokey maketx call -pkgpath ${cfg.packages.meridian} -func ${func} ${argFlags}${sendFlag} -gas-fee 25000ugnot -gas-wanted 15000000 -max-deposit 5000000ugnot -broadcast -chainid ${cfg.chainId} -remote ${cfg.rpcUrl} <your-key>`
 }

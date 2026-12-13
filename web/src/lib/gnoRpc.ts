@@ -1,4 +1,4 @@
-import { ONYX_CONFIG } from '../config/network'
+import { getNetworkConfig, NETWORKS, type NetworkId } from '../config/network'
 
 export interface ProtocolStats {
   marketCount: number
@@ -193,8 +193,8 @@ function decodeFields(tv?: AminoTypedValue): AminoTypedValue[] {
 
 // --- Direct ABCI JSON-RPC client ---
 
-async function abciQuery(path: string, data: string): Promise<string> {
-  const url = `${ONYX_CONFIG.rpcUrl}/abci_query?path=${encodeURIComponent(`"${path}"`)}&data=${utf8ToHex(data)}`
+async function abciQuery(path: string, data: string, rpcUrl = getNetworkConfig().rpcUrl): Promise<string> {
+  const url = `${rpcUrl}/abci_query?path=${encodeURIComponent(`"${path}"`)}&data=${utf8ToHex(data)}`
   const res = await fetch(url)
   if (!res.ok) {
     throw new Error(`RPC HTTP ${res.status}`)
@@ -212,7 +212,8 @@ async function abciQuery(path: string, data: string): Promise<string> {
 }
 
 async function qevalJson(expr: string): Promise<AminoTypedValue[]> {
-  const raw = await abciQuery('vm/qeval_json', `${ONYX_CONFIG.packages.meridian}.${expr}`)
+  const cfg = getNetworkConfig()
+  const raw = await abciQuery('vm/qeval_json', `${cfg.packages.meridian}.${expr}`, cfg.rpcUrl)
   if (!raw) throw new Error('Empty vm/qeval_json payload')
   const parsed = JSON.parse(raw) as { results?: AminoTypedValue[]; '@error'?: string }
   if (parsed['@error']) {
@@ -221,12 +222,26 @@ async function qevalJson(expr: string): Promise<AminoTypedValue[]> {
   return parsed.results ?? []
 }
 
+export interface PackageMeta {
+  path: string
+  status: 'live' | 'inert' | 'absent' | string
+  height?: number
+  reason?: string
+}
+
+export async function fetchPackageMeta(networkId: NetworkId, pkgPath = NETWORKS[networkId].packages.meridian): Promise<PackageMeta> {
+  const raw = await abciQuery('vm/qpkgmeta_json', pkgPath, NETWORKS[networkId].rpcUrl)
+  if (!raw) return { path: pkgPath, status: 'absent' }
+  return JSON.parse(raw) as PackageMeta
+}
+
 export async function fetchChainStatus(): Promise<ChainStatus> {
-  const res = await fetch(`${ONYX_CONFIG.rpcUrl}/status`)
+  const cfg = getNetworkConfig()
+  const res = await fetch(`${cfg.rpcUrl}/status`)
   if (!res.ok) throw new Error(`Status HTTP ${res.status}`)
   const json = await res.json()
   return {
-    network: json?.result?.node_info?.network ?? ONYX_CONFIG.chainId,
+    network: json?.result?.node_info?.network ?? cfg.chainId,
     latestBlockHeight: Number(json?.result?.sync_info?.latest_block_height ?? 0),
     latestBlockTime: json?.result?.sync_info?.latest_block_time ?? '',
   }
@@ -241,7 +256,8 @@ export async function fetchBalanceUgnot(addr: string): Promise<number> {
 }
 
 export async function fetchRenderMarkdown(subPath = ''): Promise<string> {
-  return abciQuery('vm/qrender', `${ONYX_CONFIG.packages.meridian}:${subPath}`)
+  const cfg = getNetworkConfig()
+  return abciQuery('vm/qrender', `${cfg.packages.meridian}:${subPath}`, cfg.rpcUrl)
 }
 
 export async function fetchProtocolStats(): Promise<ProtocolStats> {
