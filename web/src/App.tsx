@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ExternalLink } from 'lucide-react'
 import { Navbar, type NavTab } from './components/Navbar'
 import { MarketsPage } from './pages/MarketsPage'
@@ -61,7 +61,11 @@ export function App() {
     setActiveNetwork(initial)
     return initial
   })
+  const [networkReady, setNetworkReady] = useState(() =>
+    Boolean(new URLSearchParams(window.location.search).get('network')),
+  )
   const [mainnetMeta, setMainnetMeta] = useState<PackageMeta | null>(null)
+  const requestSeqRef = useRef(0)
   const [chainStatus, setChainStatus] = useState<ChainStatus | null>(null)
   const [stats, setStats] = useState<ProtocolStats | null>(null)
   const [markets, setMarkets] = useState<MarketView[]>([])
@@ -78,6 +82,7 @@ export function App() {
   const handleSwitchNetwork = useCallback((next: NetworkId) => {
     setActiveNetwork(next)
     setNetworkId(next)
+    setNetworkReady(true)
   }, [])
 
   // Auto-detect mainnet GPAS readiness on initial load:
@@ -95,6 +100,9 @@ export function App() {
       })
       .catch(() => {
         // Ignore transient probe failure
+      })
+      .finally(() => {
+        setNetworkReady(true)
       })
   }, [])
 
@@ -117,30 +125,36 @@ export function App() {
   }, [])
 
   const refreshChainData = useCallback(async () => {
+    const seq = ++requestSeqRef.current
     setActiveNetwork(networkId)
     setLoading(true)
     setError(null)
     try {
-      const [statusRes, statsRes, marketsRes] = await Promise.all([
+      const [statusRes, statsRes, marketsRes] = await Promise.allSettled([
         fetchChainStatus(),
         fetchProtocolStats(),
         fetchMarkets(0, 40),
       ])
-      setChainStatus(statusRes)
-      setStats(statsRes)
-      setMarkets(marketsRes)
-    } catch (err) {
-      setStats(null)
-      setMarkets([])
-      setError(err instanceof Error ? err.message : `Unable to reach ${networkId} RPC`)
+      if (seq !== requestSeqRef.current) return
+      if (statusRes.status === 'fulfilled') setChainStatus(statusRes.value)
+      if (statsRes.status === 'fulfilled') setStats(statsRes.value)
+      else setStats(null)
+      if (marketsRes.status === 'fulfilled') {
+        setMarkets(marketsRes.value)
+      } else {
+        setMarkets([])
+        const reason = marketsRes.reason
+        setError(reason instanceof Error ? reason.message : `Unable to reach ${networkId} RPC`)
+      }
     } finally {
-      setLoading(false)
+      if (seq === requestSeqRef.current) setLoading(false)
     }
   }, [networkId])
 
   useEffect(() => {
+    if (!networkReady) return
     refreshChainData()
-  }, [refreshChainData])
+  }, [networkReady, refreshChainData])
 
   const refreshWalletBalance = useCallback(async (addr: string) => {
     try {

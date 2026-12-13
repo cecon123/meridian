@@ -193,9 +193,24 @@ function decodeFields(tv?: AminoTypedValue): AminoTypedValue[] {
 
 // --- Direct ABCI JSON-RPC client ---
 
+async function fetchWithTimeout(url: string, timeoutMs = 12_000): Promise<Response> {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
+  try {
+    return await fetch(url, { signal: controller.signal })
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 async function abciQuery(path: string, data: string, rpcUrl = getNetworkConfig().rpcUrl): Promise<string> {
   const url = `${rpcUrl}/abci_query?path=${encodeURIComponent(`"${path}"`)}&data=${utf8ToHex(data)}`
-  const res = await fetch(url)
+  let res: Response
+  try {
+    res = await fetchWithTimeout(url)
+  } catch {
+    res = await fetchWithTimeout(url)
+  }
   if (!res.ok) {
     throw new Error(`RPC HTTP ${res.status}`)
   }
@@ -237,7 +252,7 @@ export async function fetchPackageMeta(networkId: NetworkId, pkgPath = NETWORKS[
 
 export async function fetchChainStatus(): Promise<ChainStatus> {
   const cfg = getNetworkConfig()
-  const res = await fetch(`${cfg.rpcUrl}/status`)
+  const res = await fetchWithTimeout(`${cfg.rpcUrl}/status`)
   if (!res.ok) throw new Error(`Status HTTP ${res.status}`)
   const json = await res.json()
   return {
