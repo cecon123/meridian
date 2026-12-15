@@ -17,15 +17,13 @@ Built for the **Gnome Tavern Hackathon 2026**.
 
 - **Mainnet RPC:** `https://rpc.gno.land:443` (`chain-id`: `gnoland-1`)
 - **GPAS Package Status:** All 3 packages **`live` (`HTTP 200`)** — https://gpas.gno.land/?path=gno.land/r/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/meridian
-- **Live Mainnet Activity (27 Verified On-Chain TXs):**
-  - **5 active markets (`#1`–`#5`) + 16 live GNOT trades** (Blocks `2,294,940`–`2,294,979`, `17.3 GNOT` 1:1 backed collateral, `6.7 GNOT` traded volume, 6 live base64 SVG sparklines on `gnoweb`).
-  - **Full Optimistic Bond Resolution Lifecycle Proof (Market `#6`, Resolved YES):**
-    - `CreateMarket` (`#2,294,990`, `DLsgCtrF0rRlPiHO/WET8RQY0NaT/9K9abwGzjMBhCo=`)
-    - `Buy YES 0.25 GNOT` (`#2,294,997`, `MfnE1vJsM46UdzHPPWm69jCFnq/SgGghLggqmbj5Nwc=`)
-    - `ProposeResolution YES` with `1 GNOT` bond (`#2,295,002`, `5zNe17cJIRSmv/cxy/4VLVQDXFT+J+scc37Czq7Hs4E=`)
-    - `FinalizeResolution` after 300s challenge window, bond refunded (`#2,295,091`, `ogkNkUYhpDC/BJ1VSDwAILY4DBeZd2DQW9+yVEAJNWc=`)
-    - `Claim` 1:1 `ugnot` payout (`#2,295,092`, `UutRkEHoyiPVxh5+H2eyG23xzyTgQkhkmGQyhSY9uMU=`)
-    - `WithdrawLiquidity` pool collateral + 1% LP fees (`#2,295,094`, `x6PF5Yr/rQkGQj+7bYCGXqpn7A/IF43b9y9vh51t8dA=`)
+- **Live Mainnet Activity (34 Verified On-Chain TXs across 2 Mainnet Wallets):**
+  - **5 active markets (`#1`–`#5`) + 16 live GNOT trades** (Blocks `2,294,940`–`2,294,979`, `17.3 GNOT` 1:1 backed collateral, `6.7 GNOT` traded volume, 7 live base64 SVG sparklines on `gnoweb`).
+  - **Unchallenged Optimistic Resolution Proof (Market `#6`, Resolved YES):**
+    - `CreateMarket` (`#2,294,990`, `DLsgCtrF0rRlPiHO/WET8RQY0NaT/9K9abwGzjMBhCo=`) → `Buy YES` (`#2,294,997`) → `ProposeResolution YES` with `1 GNOT` bond (`#2,295,002`) → `FinalizeResolution` after 300s challenge window (`#2,295,091`, bond refunded) → `Claim` (`#2,295,092`) → `WithdrawLiquidity` (`#2,295,094`).
+  - **2-Wallet Dispute & Bond-Slashing Proof (Market `#7`, Disputed → Slashed → Resolved YES):**
+    - `CreateMarket` (`#2,295,232`, Wallet A `g1wxcmy8...`) → `Buy NO 0.20 GNOT` (`#2,295,233`, Wallet B `g1mvqhgy...`) → intentional false `ProposeResolution NO` with `1 GNOT` bond (`#2,295,255`, Wallet B) → `DisputeResolution` with `1 GNOT` bond (`#2,295,256`, Wallet A) → `ResolveDispute(7, true)` (`#2,295,258`, slashes Wallet B's 1 GNOT bond & awards **2 GNOT** to Wallet A) → `Claim` (`#2,295,259`) → `WithdrawLiquidity` (`#2,295,260`).
+- **Live Mainnet Demo Video (HD + Voiceover):** https://cecon123.github.io/meridian/meridian-demo.mp4
 - **Manifest:** [`deployments/gnoland-1.json`](deployments/gnoland-1.json)
 
 ![Meridian Live on Gno.land Mainnet (gnoland-1)](docs/screenshots/mainnet-live.png)

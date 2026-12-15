@@ -50,5 +50,17 @@
     "claim": { "height": 2295092, "txHash": "UutRkEHoyiPVxh5+H2eyG23xzyTgQkhkmGQyhSY9uMU=" },
     "withdrawLiquidity": { "height": 2295094, "txHash": "x6PF5Yr/rQkGQj+7bYCGXqpn7A/IF43b9y9vh51t8dA=" }
   },
-  "verifiedAt": "2026-12-15T03:42:08Z"
+  "disputeSlashingProofMarket7": {
+    "marketId": 7,
+    "challengerWallet": "g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n",
+    "maliciousProposerWallet": "g1mvqhgyq8dza2pc2f4trcwa0hzhq6hgdpg39hem",
+    "createMarket": { "height": 2295232, "txHash": "63C7VaWHNiwguTGAF4JZgV95QMCXcA6XwqRR7odjVBE=" },
+    "buyNoWalletB": { "height": 2295233, "txHash": "MKo7Zpk1FucFgYdE52NSHTYdIwJsOlKF229bp+nDWBA=" },
+    "falseProposeNoWalletB": { "height": 2295255, "txHash": "qkK7mNUWkOT8hgnVf0bduanUeCOO8cdTL/2ZU0LLOFs=" },
+    "disputeWalletA": { "height": 2295256, "txHash": "4SzI8V+YfnYU7FDL3Q1RbgZtaCZegG88WzxtjXMovnA=" },
+    "resolveDisputeSlashArbiter": { "height": 2295258, "txHash": "Qr+O9NqL0vSs+qLtUjZqiJsJ4oF5UHYRtrdIMCPefWM=" },
+    "claimWalletA": { "height": 2295259, "txHash": "QMFSwyjVO9Qkga+9j3fHYIcdVeUyCAotEQSnd3lmCtk=" },
+    "withdrawLiquidityWalletA": { "height": 2295260, "txHash": "tg7Bg2gZSm77LhK/KR7fYrx0vTsm0W+xXzFsDrpwjI8=" }
+  },
+  "verifiedAt": "2026-12-15T03:51:53Z"
 }
