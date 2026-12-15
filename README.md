@@ -16,8 +16,19 @@ Built for the **Gnome Tavern Hackathon 2026**.
 | `gno.land/r/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/meridian` | `2254815` | `x6RVcyNQqz8Xe3ecphvhbV197ENZ0lZW/rq++k9aokQ=` | https://gno.land/r/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/meridian |
 
 - **Mainnet RPC:** `https://rpc.gno.land:443` (`chain-id`: `gnoland-1`)
-- **GPAS Package Status:** https://gpas.gno.land/?path=gno.land/r/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/meridian
+- **GPAS Package Status:** All 3 packages **`live` (`HTTP 200`)** — https://gpas.gno.land/?path=gno.land/r/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/meridian
+- **Live Mainnet Activity (27 Verified On-Chain TXs):**
+  - **5 active markets (`#1`–`#5`) + 16 live GNOT trades** (Blocks `2,294,940`–`2,294,979`, `17.3 GNOT` 1:1 backed collateral, `6.7 GNOT` traded volume, 6 live base64 SVG sparklines on `gnoweb`).
+  - **Full Optimistic Bond Resolution Lifecycle Proof (Market `#6`, Resolved YES):**
+    - `CreateMarket` (`#2,294,990`, `DLsgCtrF0rRlPiHO/WET8RQY0NaT/9K9abwGzjMBhCo=`)
+    - `Buy YES 0.25 GNOT` (`#2,294,997`, `MfnE1vJsM46UdzHPPWm69jCFnq/SgGghLggqmbj5Nwc=`)
+    - `ProposeResolution YES` with `1 GNOT` bond (`#2,295,002`, `5zNe17cJIRSmv/cxy/4VLVQDXFT+J+scc37Czq7Hs4E=`)
+    - `FinalizeResolution` after 300s challenge window, bond refunded (`#2,295,091`, `ogkNkUYhpDC/BJ1VSDwAILY4DBeZd2DQW9+yVEAJNWc=`)
+    - `Claim` 1:1 `ugnot` payout (`#2,295,092`, `UutRkEHoyiPVxh5+H2eyG23xzyTgQkhkmGQyhSY9uMU=`)
+    - `WithdrawLiquidity` pool collateral + 1% LP fees (`#2,295,094`, `x6PF5Yr/rQkGQj+7bYCGXqpn7A/IF43b9y9vh51t8dA=`)
 - **Manifest:** [`deployments/gnoland-1.json`](deployments/gnoland-1.json)
+
+![Meridian Live on Gno.land Mainnet (gnoland-1)](docs/screenshots/mainnet-live.png)
 
 ## Live Web App & Testnet Deployment (`onyx-1`)
 

@@ -8,21 +8,47 @@
   "packages": {
     "cpmm": {
       "path": "gno.land/p/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/cpmm",
+      "status": "live",
       "height": 2254716,
       "txHash": "Y9tnCRFRirmLIpUQfO0eUxGWs3U06+4HjcbC1gvKhhk=",
       "gnoweb": "https://gno.land/p/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/cpmm"
     },
     "chartsvg": {
       "path": "gno.land/p/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/chartsvg",
+      "status": "live",
       "height": 2254781,
       "txHash": "W7bAkvKMA6HieItvRY7n9oalydhfQ6cX0sRekK/bd8U=",
       "gnoweb": "https://gno.land/p/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/chartsvg"
     },
     "meridian": {
       "path": "gno.land/r/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/meridian",
+      "status": "live",
       "height": 2254815,
       "txHash": "x6RVcyNQqz8Xe3ecphvhbV197ENZ0lZW/rq++k9aokQ=",
       "gnoweb": "https://gno.land/r/g1wxcmy8ngwf2mxpa2sd3le6qhfzvt0eqv3e966n/meridian"
     }
-  }
+  },
+  "seededMarkets": {
+    "count": 5,
+    "blockRange": [2294940, 2294946],
+    "tradesCount": 16,
+    "tradesBlockRange": [2294948, 2294979],
+    "marketTxHashes": [
+      "X+yriOOruXHs36d+qaTwl+V/5QuUq/e5pKUAyB0cv8k=",
+      "uUl+OQDlwaTtdxSQJZ7/31452kx8t8k2qRvzUN52yUk=",
+      "zhxKazL1JKLj6UEl2dXWDkqArumENmUThmuTZS4wzKo=",
+      "5WlokXC8rGmhqml0eQQTdK46KAJaIKdMxj55TBxSWXE=",
+      "BHCHaTyI11Is6Mp2DOTC1A0lZDoDyHiYgCZB280w7ng="
+    ]
+  },
+  "lifecycleProofMarket6": {
+    "marketId": 6,
+    "createMarket": { "height": 2294990, "txHash": "DLsgCtrF0rRlPiHO/WET8RQY0NaT/9K9abwGzjMBhCo=" },
+    "buyYes": { "height": 2294997, "txHash": "MfnE1vJsM46UdzHPPWm69jCFnq/SgGghLggqmbj5Nwc=" },
+    "proposeResolution": { "height": 2295002, "txHash": "5zNe17cJIRSmv/cxy/4VLVQDXFT+J+scc37Czq7Hs4E=" },
+    "finalizeResolution": { "height": 2295091, "txHash": "ogkNkUYhpDC/BJ1VSDwAILY4DBeZd2DQW9+yVEAJNWc=" },
+    "claim": { "height": 2295092, "txHash": "UutRkEHoyiPVxh5+H2eyG23xzyTgQkhkmGQyhSY9uMU=" },
+    "withdrawLiquidity": { "height": 2295094, "txHash": "x6PF5Yr/rQkGQj+7bYCGXqpn7A/IF43b9y9vh51t8dA=" }
+  },
+  "verifiedAt": "2026-12-15T03:42:08Z"
 }
